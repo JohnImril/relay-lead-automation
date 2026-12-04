@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Relay — Lead Automation Demo</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/" aria-label="Relay home"
+        ><span class="brand-icon">↗</span> relay<span class="brand-dot"
+          >.</span
+        ></a
+      >
+      <div class="header-note">BUSINESS AUTOMATION LAB</div>
+      <span class="pill" id="connection">Connecting…</span>
+    </header>
+    <section id="file-help" class="file-help" hidden>
+      <h1>Start Relay with its local server</h1>
+      <p>
+        This is a working application, not a standalone HTML page. In PowerShell
+        run:
+      </p>
+      <pre>
+cd E:\Project\lead-automation-demo
+npm run dev</pre
+      >
+      <p>
+        The browser opens automatically. Then choose <strong>Run Demo</strong>.
+      </p>
+      <a href="http://localhost:3000">Open http://localhost:3000 →</a>
+    </section>
+    <main id="app" class="shell">
+      <section class="intro">
+        <div>
+          <div class="eyebrow">PIPELINE OVERVIEW · SYNTHETIC DATA</div>
+          <h1>Lead operations workspace</h1>
+          <p>
+            Submit a lead. Watch it validate, classify and complete.<br />A real
+            local pipeline, with every step explained.
+          </p>
+        </div>
+        <div class="intro-actions">
+          <button id="run-demo" class="primary">▶ &nbsp; Run Demo</button
+          ><span>Six requests. Real outcomes.<br />About five seconds.</span>
+        </div>
+      </section>
+      <div class="mode-bar">
+        <div>
+          <span class="mode-dot"></span
+          ><strong id="provider-mode">Demo rules</strong
+          ><span class="divider">/</span><span>Mock notifications</span
+          ><span class="divider">/</span><span>Synthetic data only</span>
+        </div>
+        <button id="reset-demo" class="text-button">Reset Demo Data</button>
+      </div>
+      <div id="banner" class="banner" role="status" hidden></div>
+      <div id="offline" class="banner error" role="alert" hidden>
+        Cannot reach the server. Run <code>npm run dev</code> in the project
+        folder. Reconnecting automatically; existing data stays in SQLite.
+      </div>
+      <div id="config-warning" class="banner warning" hidden></div>
+      <section class="metrics" aria-label="Workflow totals">
+        <div class="metric">
+          <span>Accepted leads</span><strong id="total">—</strong
+          ><small>Persisted in SQLite</small>
+        </div>
+        <div class="metric">
+          <span>Completed</span><strong id="completed">—</strong
+          ><small>Mock follow-up recorded</small>
+        </div>
+        <div class="metric">
+          <span>In progress</span><strong id="pending">—</strong
+          ><small>Queued or retrying</small>
+        </div>
+        <div class="metric">
+          <span>Needs attention</span><strong id="failed">—</strong
+          ><small>Failed workflows</small>
+        </div>
+      </section>
+      <div class="workspace">
+        <aside class="panel form-panel">
+          <div class="panel-heading">
+            <div><h2>New Lead</h2></div>
+            <span class="small-pill">Live API</span>
+          </div>
+          <form id="lead-form" novalidate>
+            <p class="form-hint">
+              Use fictional details and an <strong>@example.com</strong> email
+              address.
+            </p>
+            <label for="name">Name</label
+            ><input
+              id="name"
+              name="name"
+              autocomplete="off"
+              maxlength="80"
+              placeholder="Demo Jordan"
+              required
+            />
+            <label for="email">Email <span>synthetic only</span></label
+            ><input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="off"
+              maxlength="160"
+              placeholder="jordan@example.com"
+              required
+            />
+            <label for="source">Source</label
+            ><select id="source" name="source">
+              <option value="website">Website form</option>
+              <option value="referral">Referral</option>
+              <option value="campaign">Campaign</option>
+              <option value="webhook">Webhook</option>
+            </select>
+            <label for="message">Message</label
+            ><textarea
+              id="message"
+              name="message"
+              rows="4"
+              maxlength="1000"
+              placeholder="We need an API integration for our demo app."
+              required
+            ></textarea>
+            <label for="scenario">Mock notification behavior</label
+            ><select id="scenario" name="scenario">
+              <option value="success">Succeed</option>
+              <option value="retry">Temporary error → automatic retry</option>
+              <option value="failure">Permanent error → failed</option>
+            </select>
+            <p class="field-note">
+              Include “urgent” or “ASAP” for high priority. No real message is
+              sent.
+            </p>
+            <div id="form-error" class="form-error" role="alert" hidden></div>
+            <button id="submit-lead" class="primary wide" type="submit">
+              Submit Lead <span>→</span>
+            </button>
+          </form>
+        </aside>
+        <div class="right-column">
+          <section class="panel">
+            <div class="panel-heading">
+              <div><h2>Lead workspace</h2></div>
+              <span class="subtle" id="run-count">Latest 100</span>
+            </div>
+            <div class="pipeline">
+              <span>Validate</span><b>→</b><span>Save</span><b>→</b
+              ><span>Classify</span><b>→</b><span>Mock follow-up</span>
+            </div>
+            <p id="lead-loading" class="panel-state" role="status">
+              Loading workflows…
+            </p>
+            <div id="empty" class="empty" hidden>
+              <div class="empty-icon">↗</div>
+              <h3>Your first workflow starts here.</h3>
+              <p>
+                Run the guided demo to see a success, urgent lead,<br />duplicate,
+                rejected input and an automatic retry.
+              </p>
+              <button id="empty-demo" class="secondary">Run Demo →</button
+              ><span>Or submit your own synthetic lead using the form.</span>
+            </div>
+            <div class="table-wrap" id="table-wrap" hidden>
+              <table role="table" aria-label="Lead workflows">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    <th role="columnheader" scope="col">Lead / source</th>
+                    <th role="columnheader" scope="col">Type</th>
+                    <th role="columnheader" scope="col">Priority</th>
+                    <th role="columnheader" scope="col">Status</th>
+                    <th role="columnheader" scope="col">Attempts</th>
+                    <th role="columnheader" scope="col">
+                      <span class="sr-only">Details</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="runs" role="rowgroup"></tbody>
+              </table>
+            </div>
+            <div class="table-footer">
+              <span id="receipt-count">Waiting for workflow totals</span
+              ><span>Select a lead to inspect its timeline</span>
+            </div>
+          </section>
+          <section class="panel activity-panel">
+            <div class="panel-heading">
+              <div><h2>Automation activity</h2></div>
+              <label class="filter-label" for="event-filter"
+                >Show<select id="event-filter">
+                  <option value="all">All events</option>
+                  <option value="issues">Errors & retries</option>
+                </select></label
+              >
+            </div>
+            <div id="events" class="events">
+              <p class="muted">Loading activity…</p>
+            </div>
+          </section>
+        </div>
+      </div>
+      <footer>
+        <p>
+          <strong>Personal engineering demo.</strong> Local SQLite, rules-based
+          classification and mock receipts. No real email, CRM integration or
+          claimed business results.
+        </p>
+        <span id="updated">Waiting for server</span>
+      </footer>
+    </main>
+    <dialog id="detail-dialog" aria-labelledby="detail-title">
+      <div class="dialog-top">
+        <div>
+          <div class="eyebrow">WORKFLOW DETAILS</div>
+          <h2 id="detail-title">Lead details</h2>
+        </div>
+        <button
+          class="icon-button"
+          id="close-detail"
+          aria-label="Close lead details"
+        >
+          ✕
+        </button>
+      </div>
+      <div id="detail-content"></div>
+    </dialog>
+    <dialog id="reset-dialog" aria-labelledby="reset-title">
+      <div class="dialog-top"><h2 id="reset-title">Reset demo data?</h2></div>
+      <p>
+        This clears this demo’s leads, activity and mock receipts from the local
+        database. It does not delete project files.
+      </p>
+      <div class="dialog-actions">
+        <button id="cancel-reset" class="secondary">Cancel</button
+        ><button id="confirm-reset" class="danger">Reset demo data</button>
+      </div>
+    </dialog>
+    <script>
+      if (location.protocol === "file:") {
+        document.getElementById("file-help").hidden = false;
+        document.getElementById("app").hidden = true;
+        document.getElementById("connection").textContent =
+          "Local server required";
+      } else {
+        const script = document.createElement("script");
+        script.type = "module";
+        script.src = "./app.js";
+        document.body.append(script);
+      }
+    </script>
+  </body>
+</html>
