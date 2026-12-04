@@ -40,7 +40,7 @@ npm run dev
 2. Через примерно 5 секунд на чистой базе будут **4 заявки, 3 completed, 1 failed, 3 mock receipts**.
 3. У **Demo Morgan** — High priority из-за слова `Urgent` в сообщении.
 4. Откройте **Demo Taylor**: первая попытка получила mock-ошибку 503, сервер назначил повтор через 3 секунды; вторая попытка завершилась. Timeline содержит оба запуска и один receipt.
-5. В **Activity Log** найдите Duplicate detected и Invalid input rejected. Фильтр **Errors & retries** показывает причины отказов и повторов. **Demo Casey** демонстрирует постоянную ошибку 400: повтор не выполняется.
+5. В **Automation activity** найдите Duplicate detected и Invalid input rejected. Фильтр **Errors & retries** показывает причины отказов и повторов. **Demo Casey** демонстрирует постоянную ошибку 400: повтор не выполняется.
 6. Отправьте собственную вымышленную заявку через **New Lead**: имя, email вида `jordan@example.com`, источник и сообщение. Для высокого приоритета добавьте `urgent`, `ASAP` или `срочно`. Для проверки ошибки email введите `wrong-email`: запрос действительно поступит в API и будет отклонён Zod.
 7. Перезапустите сервер — заявки, этапы и receipts останутся в базе.
 8. **Reset Demo Data** после подтверждения очищает только заявки, события и mock receipts. Исходники и webhook-токен не затрагиваются. При активной попытке сервер отвечает 409 и предлагает повторить сброс чуть позже.
@@ -130,9 +130,9 @@ cd relay-lead-automation
 npm test
 ```
 
-13 тестов: duplicate/conflict, Zod, retry/backoff/exhaustion, постоянная ошибка, восстановление interrupted jobs, защита public-demo от OpenAI, mocked API failures, настоящий localhost HTTP, browser-session/CSRF/Host, reset, urgent priority/details и сохранение completed/pending jobs после reopen.
+13 тестов: duplicate/conflict, Zod, retry/backoff/exhaustion, постоянная ошибка, восстановление interrupted jobs, защита public-demo от OpenAI, mocked API failures, настоящий localhost HTTP, browser-session/CSRF/Host, reset, urgent priority/details и сохранение completed/pending jobs после reopen. Обновлённый интерфейс проверен в Edge на ширинах от 320 до 1440 px.
 
-Реальные скриншоты Chrome: `docs/screenshots/dashboard.jpg`, `retry-details.jpg`, `mobile.jpg`. Для повторного снимка нажмите Reset Demo Data → Run Demo, дождитесь 3 completed / 1 failed; выберите фильтр ошибок или откройте Demo Taylor. Скриншоты не содержат API-ключей или реальных клиентских данных.
+Скриншоты интерфейса: `docs/screenshots/dashboard.jpg`, `retry-details.jpg`, `mobile.jpg`. Для повторного снимка нажмите Reset Demo Data → Run Demo, дождитесь 3 completed / 1 failed; выберите фильтр ошибок или откройте Demo Taylor. Скриншоты не содержат API-ключей или реальных клиентских данных.
 
 ## Ограничения
 
