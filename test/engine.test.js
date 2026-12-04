@@ -38,7 +38,7 @@ test("validation rejects unexpected fields, non-synthetic email and missing keys
   const engine = createEngine({ log: (e) => entries.push(e) });
   t.after(engine.close);
   for (const payload of [
-    { ...lead, email: "real@company.org" },
+    { ...lead, email: "rejected@example.invalid" },
     { ...lead, extra: true },
     { ...lead, budget: -1 },
     {},
